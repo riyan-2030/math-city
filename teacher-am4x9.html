@@ -1,11 +1,11 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>لوحة المعلمة · مدينة الرياضيات</title>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
 :root{--ink:#23324a;--bg:#f2f8fc;--pink:#ff6fa3;--blue:#2a8bc9;--green:#34b27d;--muted:#5d6b80}
-*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Baloo Bhaijaan 2",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Cairo,system-ui,sans-serif}
 .band{padding:24px max(5vw,16px)}.wrap{max-width:1150px;margin:0 auto}
-header{background:linear-gradient(120deg,#2a8bc9,#5cc6f7);color:#fff}header h1{margin:0;font-size:clamp(28px,4vw,42px);line-height:1.1}header p{margin:4px 0 0;opacity:.9}
+header{background:#1f2d44;color:#fff}header h1{color:#ffc93c}header h1{margin:0;font-size:clamp(28px,4vw,42px);line-height:1.1}header p{margin:4px 0 0;opacity:.9}
 .card{background:#fff;border-radius:22px;padding:18px 20px;box-shadow:0 4px 0 #d9e7f1}
 input,select{font:inherit;font-size:16px;padding:9px 14px;border-radius:14px;border:2px solid #d3e4f0;background:#fff}
 .btn{font:inherit;font-weight:800;border:0;border-radius:30px;padding:9px 22px;min-height:44px;background:var(--blue);color:#fff;cursor:pointer;box-shadow:0 4px 0 #1d6699}
@@ -54,10 +54,10 @@ function draw(){
  const q=$('fq').value.trim(),g=$('fg').value;
  const R=rows.filter(r=>(!$('fc').value||String(r.cls)===$('fc').value)&&(!g||r.gender===g)&&(!q||String(r.name).includes(q)));
  const n=R.length,all=R.filter(r=>r.done>=6).length,avg=n?(R.reduce((a,r)=>a+r.stars,0)/n).toFixed(1):'0';
- $('kp').innerHTML=[[n,'طالبة مشاركة'],[all,'أنهوا الرحلة'],[avg,'متوسط النجوم من 12'],[new Set(R.map(r=>String(r.cls))).size,'عدد الفصول']].map(([v,l])=>`<div class="card kpi"><b>${esc(v)}</b><span>${l}</span></div>`).join('');
+ $('kp').innerHTML=[[n,'طالبة مشاركة'],[all,'أنهين الرحلة'],[avg,'متوسط النجوم من 12'],[new Set(R.map(r=>String(r.cls))).size,'عدد الفصول']].map(([v,l])=>`<div class="card kpi"><b>${esc(v)}</b><span>${l}</span></div>`).join('');
  $('bars').innerHTML=ST.map(([id,ar])=>{const c=R.filter(r=>r.st[id]).length,p=n?Math.round(c/n*100):0;return`<div class="bar"><span>${ar}</span><i><s style="width:${p}%"></s></i><span>${p}%</span></div>`}).join('');
  const byC={};R.forEach(r=>{const k=String(r.cls);(byC[k]=byC[k]||[]).push(r)});
- $('cls').innerHTML=Object.keys(byC).sort().map(k=>{const a=byC[k],d=a.filter(r=>r.done>=6).length;return`<div class="bar" style="grid-template-columns:90px minmax(0,1fr) 110px"><span>${esc(k)}</span><i><s style="width:${Math.round(d/a.length*100)}%;background:linear-gradient(90deg,#5cc6f7,#34b27d)"></s></i><span>${d} من ${a.length} أنهوا</span></div>`}).join('')||'<div class="msg">—</div>';
+ $('cls').innerHTML=Object.keys(byC).sort().map(k=>{const a=byC[k],d=a.filter(r=>r.done>=6).length;return`<div class="bar" style="grid-template-columns:90px minmax(0,1fr) 110px"><span>${esc(k)}</span><i><s style="width:${Math.round(d/a.length*100)}%;background:linear-gradient(90deg,#5cc6f7,#34b27d)"></s></i><span>${d} من ${a.length} أنهين</span></div>`}).join('')||'<div class="msg">—</div>';
  R.sort((a,b)=>{const x=a[sortK],y=b[sortK];return (x>y?1:x<y?-1:0)*sortD});
  $('tb').innerHTML=R.map(r=>`<tr><td><b>${esc(r.name)}</b></td><td>${esc(r.cls)}</td><td><div class="dots">${ST.map(([id,ar])=>`<i class="${r.st[id]?'on':''}" title="${ar}"></i>`).join('')}</div></td><td>⭐ ${r.stars}</td><td>${r.updated?r.updated.toLocaleString('ar-SA',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):''}</td></tr>`).join('');
  $('empty').hidden=n>0;
