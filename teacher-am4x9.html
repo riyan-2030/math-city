@@ -1,0 +1,72 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>لوحة المعلمة · مدينة الرياضيات</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#23324a;--bg:#f2f8fc;--pink:#ff6fa3;--blue:#2a8bc9;--green:#34b27d;--muted:#5d6b80}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Baloo Bhaijaan 2",system-ui,sans-serif}
+.band{padding:24px max(5vw,16px)}.wrap{max-width:1150px;margin:0 auto}
+header{background:linear-gradient(120deg,#2a8bc9,#5cc6f7);color:#fff}header h1{margin:0;font-size:clamp(28px,4vw,42px);line-height:1.1}header p{margin:4px 0 0;opacity:.9}
+.card{background:#fff;border-radius:22px;padding:18px 20px;box-shadow:0 4px 0 #d9e7f1}
+input,select{font:inherit;font-size:16px;padding:9px 14px;border-radius:14px;border:2px solid #d3e4f0;background:#fff}
+.btn{font:inherit;font-weight:800;border:0;border-radius:30px;padding:9px 22px;min-height:44px;background:var(--blue);color:#fff;cursor:pointer;box-shadow:0 4px 0 #1d6699}
+.btn.alt{background:#fff;color:var(--ink);box-shadow:0 4px 0 #c9d7e3}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:18px 0}
+.kpi b{display:block;font-size:38px;line-height:1.1}.kpi span{color:var(--muted);font-weight:700}
+@media(max-width:760px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px}@media(max-width:860px){.grid2{grid-template-columns:1fr}}
+.bar{display:grid;grid-template-columns:130px minmax(0,1fr) 46px;gap:8px;align-items:center;margin:8px 0;font-weight:700}
+.bar i{display:block;height:16px;border-radius:10px;background:#e8f1f7;overflow:hidden}.bar i s{display:block;height:100%;background:linear-gradient(90deg,#ffc93c,#ff6fa3)}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:9px 8px;text-align:right;border-bottom:1px solid #e8f0f6;white-space:nowrap}th{color:var(--muted);font-size:14px;cursor:pointer}
+.dots{display:flex;gap:4px}.dots i{width:14px;height:14px;border-radius:50%;background:#e3ecf3}.dots i.on{background:var(--green)}
+.tag{border-radius:12px;padding:0 10px;font-weight:700;font-size:13px}.tag.f{background:#ffe3ee;color:#c23a6e}.tag.m{background:#ffe9d6;color:#b85a14}
+.msg{color:var(--muted);padding:20px;text-align:center}
+#login{max-width:420px;margin:40px auto}
+</style></head><body>
+<header class="band"><div class="wrap"><h1>لوحة المعلمة · مدينة الرياضيات</h1><p>روضة وابتدائية وتحفيظ المضايا · رياضيات الصف الثالث · إعداد المعلمة أماني عثمان حكمي · مديرة المدرسة خديجة حكمي</p></div></header>
+<main class="band"><div class="wrap">
+ <form class="card" id="login"><h2 style="margin:0 0 8px">الدخول للوحة</h2><label for="k" style="font-weight:700">كلمة المرور</label><div class="row"><input id="k" type="password" style="flex:1" autocomplete="current-password"><button class="btn">دخول</button></div><div id="le" style="color:#d64c82;font-weight:700;min-height:1.5em"></div></form>
+ <section id="dash" hidden>
+  <div class="row card"><label for="fc" style="font-weight:700">الفصل</label><select id="fc"></select><select id="fg" hidden><option value=""></option></select><input id="fq" placeholder="بحث بالاسم" style="flex:1"><button class="btn alt" type="button" id="rf">🔄 تحديث</button><span id="upd" style="color:var(--muted);font-size:14px"></span></div>
+  <div class="kpis" id="kp"></div>
+  <div class="grid2">
+   <div class="card"><h3 style="margin:0 0 6px">إنجاز المحطات</h3><div id="bars"></div></div>
+   <div class="card"><h3 style="margin:0 0 6px">حسب الفصل</h3><div id="cls"></div></div>
+  </div>
+  <div class="card" style="margin-top:16px"><h3 style="margin:0 0 6px">الطالبات</h3><div class="tw"><table><thead><tr><th data-s="name">الاسم</th><th data-s="cls">الفصل</th><th data-s="done">المحطات</th><th data-s="stars">النجوم</th><th data-s="updated">آخر نشاط</th></tr></thead><tbody id="tb"></tbody></table></div><div class="msg" id="empty" hidden>لا توجد نتائج بعد.</div></div>
+ </section>
+</div></main>
+<script>
+{
+const ENDPOINT='https://script.google.com/macros/s/AKfycbxHaHLPWt2LQgRUcmVY0kS0YK6w2l8SHVliuIW5pjrcPmb0zVdUpvvxxQfjfBLqm32_/exec';
+const ST=[['place','القيمة المنزلية'],['compare','المقارنة'],['add','الجمع'],['sub','الطرح'],['mult','الضرب'],['shapes','الأشكال']];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let rows=[],key='Amani2026',sortK='updated',sortD=-1;
+async function load(){
+ if(!ENDPOINT){$('le').textContent='لم يتم ربط اللوحة بجدول Google بعد.';return false}
+ try{const r=await fetch(ENDPOINT+'?key='+encodeURIComponent(key));const j=await r.json();if(j.error){$('le').textContent='كلمة المرور غير صحيحة';return false}
+  rows=(j.rows||[]).map(r=>{let s={};try{s=JSON.parse(r.stations||'{}')}catch(e){}return{...r,st:s,done:Number(r.done)||0,stars:Number(r.stars)||0,updated:r.updated?new Date(r.updated):null}});
+  $('upd').textContent='آخر تحديث: '+new Date().toLocaleTimeString('ar-SA',{hour:'2-digit',minute:'2-digit'});return true}catch(e){$('le').textContent='تعذّر الاتصال، حاولي مرة ثانية';return false}}
+function draw(){
+ const cs=[...new Set(rows.map(r=>String(r.cls)))].sort();const cv=$('fc').value;
+ $('fc').innerHTML='<option value="">كل الفصول</option>'+cs.map(c=>`<option ${c===cv?'selected':''}>${esc(c)}</option>`).join('');
+ const q=$('fq').value.trim(),g=$('fg').value;
+ const R=rows.filter(r=>(!$('fc').value||String(r.cls)===$('fc').value)&&(!g||r.gender===g)&&(!q||String(r.name).includes(q)));
+ const n=R.length,all=R.filter(r=>r.done>=6).length,avg=n?(R.reduce((a,r)=>a+r.stars,0)/n).toFixed(1):'0';
+ $('kp').innerHTML=[[n,'طالبة مشاركة'],[all,'أنهوا الرحلة'],[avg,'متوسط النجوم من 12'],[new Set(R.map(r=>String(r.cls))).size,'عدد الفصول']].map(([v,l])=>`<div class="card kpi"><b>${esc(v)}</b><span>${l}</span></div>`).join('');
+ $('bars').innerHTML=ST.map(([id,ar])=>{const c=R.filter(r=>r.st[id]).length,p=n?Math.round(c/n*100):0;return`<div class="bar"><span>${ar}</span><i><s style="width:${p}%"></s></i><span>${p}%</span></div>`}).join('');
+ const byC={};R.forEach(r=>{const k=String(r.cls);(byC[k]=byC[k]||[]).push(r)});
+ $('cls').innerHTML=Object.keys(byC).sort().map(k=>{const a=byC[k],d=a.filter(r=>r.done>=6).length;return`<div class="bar" style="grid-template-columns:90px minmax(0,1fr) 110px"><span>${esc(k)}</span><i><s style="width:${Math.round(d/a.length*100)}%;background:linear-gradient(90deg,#5cc6f7,#34b27d)"></s></i><span>${d} من ${a.length} أنهوا</span></div>`}).join('')||'<div class="msg">—</div>';
+ R.sort((a,b)=>{const x=a[sortK],y=b[sortK];return (x>y?1:x<y?-1:0)*sortD});
+ $('tb').innerHTML=R.map(r=>`<tr><td><b>${esc(r.name)}</b></td><td>${esc(r.cls)}</td><td><div class="dots">${ST.map(([id,ar])=>`<i class="${r.st[id]?'on':''}" title="${ar}"></i>`).join('')}</div></td><td>⭐ ${r.stars}</td><td>${r.updated?r.updated.toLocaleString('ar-SA',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):''}</td></tr>`).join('');
+ $('empty').hidden=n>0;
+}
+async function enter(){if(await load()){$('login').hidden=true;$('dash').hidden=false;draw()}}
+['fc','fg'].forEach(i=>$(i).onchange=draw);$('fq').oninput=draw;
+$('rf').onclick=async()=>{if(await load())draw()};
+document.querySelectorAll('th[data-s]').forEach(th=>th.onclick=()=>{const k=th.dataset.s;sortD=sortK===k?-sortD:1;sortK=k;draw()});
+$('login').innerHTML='<div class="msg">جارِ تحميل النتائج…</div><div id="le" style="color:#d64c82;font-weight:700;text-align:center"></div>';enter();
+setInterval(async()=>{if(!$('dash').hidden&&await load())draw()},60000);
+}
+</script></body></html>
